@@ -12,6 +12,13 @@ from services.roles import check_role
 logger = logging.getLogger(__name__)
 
 
+RUS_ROLES = {
+    "admin": "администратор",
+    "moderator": "модератор",
+    "user": "пользователь"
+}
+
+
 async def check_my_role(message: Message, session: AsyncSession) -> None:
     assert message.from_user is not None
     telegram_id = message.from_user.id
@@ -24,7 +31,11 @@ async def check_my_role(message: Message, session: AsyncSession) -> None:
             "Не удалось осуществить проверку вашей роли, пожалуйста обратитесь к главному администратору."
         )
     else:
-        await message.answer(f"На данный момент вам присвоена роль: {role}")
+        if role is None:
+            await message.answer("На данный момент ваш профиль не сохранен. Пожалуйста напишите мне /start.")
+        else:
+            rus_role = RUS_ROLES[role]
+            await message.answer(f"На данный момент вам присвоена роль: {rus_role}")
 
 
 def create_router() -> Router:
