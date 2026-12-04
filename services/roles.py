@@ -12,6 +12,13 @@ class Role(StrEnum):
     USER = "user"
 
 
+async def check_role(session: AsyncSession, telegram_id: int):
+    result = await session.execute(
+        select(Person.role).where(Person.telegram_id == telegram_id)
+    )
+    role = result.scalar_one_or_none()
+    return role
+
 async def is_admin(session: AsyncSession, telegram_id: int) -> bool:
     result = await session.execute(
         select(Person.role).where(Person.telegram_id == telegram_id)
