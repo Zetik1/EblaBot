@@ -15,16 +15,17 @@ logger = logging.getLogger(__name__)
 async def check_my_role(message: Message, session: AsyncSession) -> None:
     assert message.from_user is not None
     telegram_id = message.from_user.id
-    role = check_role(session, telegram_id)
 
     try:
-        await message.answer("На данный момент вам присвоена роль: %s", role)
+        role = await check_role(session, telegram_id)
+        await message.answer(f"На данный момент вам присвоена роль: {role}")
     except SQLAlchemyError:
         logger.exception("Не удалось проверить роль пользователя, %s", telegram_id)
         await message.answer(
             "Не удалось осуществить проверку вашей роли, пожалуйста обратитесь к главному администратору."
         )
         return
+
 
 def create_router() -> Router:
     router = Router(name="check_role")
