@@ -19,13 +19,6 @@ async def check_role(session: AsyncSession, telegram_id: int):
     role = result.scalar_one_or_none()
     return role
 
-async def is_admin(session: AsyncSession, telegram_id: int) -> bool:
-    result = await session.execute(
-        select(Person.role).where(Person.telegram_id == telegram_id)
-    )
-    role = result.scalar_one_or_none()
-    return role == Role.ADMIN
-
 def role_for_registration(telegram_id: int, owner_id: int) -> Role | None:
     if telegram_id == owner_id:
         return Role.ADMIN
