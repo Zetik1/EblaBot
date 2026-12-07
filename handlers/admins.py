@@ -7,7 +7,9 @@ from aiogram.types import Message
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from services.roles import is_admin
+from services.roles import check_role
+from services.roles import Role
+
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +19,7 @@ async def admincheck(message: Message, session: AsyncSession) -> None:
     telegram_id = message.from_user.id
 
     try:
-        if await is_admin(session, telegram_id):
+        if await check_role(session, telegram_id) == Role.ADMIN:
             await message.answer("Вам доступны права администратора.")
         else:
             await message.answer("Данная команда доступна только администратору.")
